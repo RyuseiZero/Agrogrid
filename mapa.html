@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgroGrid - Mapa Satelital de Parcelas</title>
+    
+    <!-- Tipografías -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Hoja de Estilos Propia de AgroGrid -->
+    <link rel="stylesheet" href="styles.css">
+
+    <!-- Librería Leaflet para Mapa Satelital y Buscador -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet-control-geocoder/dist/Control.Geocoder.css" />
+
+    <!-- Librería de Supabase por CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <style>
+        .layout-mapa {
+            display: grid;
+            grid-template-columns: 320px 1fr;
+            gap: 20px;
+            align-items: start;
+        }
+
+        @media (max-width: 850px) {
+            .layout-mapa {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        #map {
+            width: 100%;
+            height: 540px;
+            border-radius: 12px;
+            border: 2px solid #dcdcdc;
+            z-index: 1;
+        }
+
+        .herramientas-mapa {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin: 15px 0;
+        }
+
+        .btn-mapa-dibujar {
+            background-color: #2e7d32;
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 8px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .btn-mapa-dibujar.activo {
+            background-color: #f57c00;
+        }
+
+        .btn-mapa-borrar {
+            background-color: #c62828;
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 8px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .btn-mapa-borrar.activo {
+            background-color: #8e0000;
+        }
+
+        .ayuda-mapa {
+            background-color: #f1f8e9;
+            border-left: 4px solid #469635;
+            padding: 10px 12px;
+            font-size: 0.88rem;
+            border-radius: 6px;
+            color: #2e4a28;
+        }
+
+        /* Modal simple para vincular el rectángulo con una zona A1-C3 */
+        .modal-fondo {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 3000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-caja {
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 340px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.25);
+        }
+
+        .modal-caja select, .modal-caja input {
+            width: 100%;
+            padding: 10px;
+            margin: 8px 0 15px 0;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            box-sizing: border-box;
+        }
+
+        .modal-botones {
+            display: flex;
+            gap: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ENCABEZADO Y NAVEGACIÓN -->
+    <header>
+        <div class="logo-container">
+            <img src="Agrogrid.png" alt="AgroGrid Logo" class="header-logo">
+            <div class="logo-text">AGRO<span>GRID</span></div>
+        </div>
+        <nav>
+            <button onclick="irAPagina('index.html')">Inicio</button>
+            <button onclick="irAPagina('tablero.html')">Tablero</button>
+            <button onclick="irAPagina('mapa.html')" class="active">Mapa</button>
+            <button onclick="irAPagina('historial.html')">Historial</button>
+            <button onclick="irAPagina('alertas.html')">Alertas</button>
+        </nav>
+    </header>
+
+    <div class="container">
+        <div class="seccion-contenido seccion-activa ancho-completo">
+
+            <!-- CARTEL SI NO INICIÓ SESIÓN -->
+            <div id="lock-mapa" class="card lock-screen" style="display: none;">
+                <h2>Acceso Restringido</h2>
+                <p>Inicia sesión en la pestaña "Inicio" para visualizar y ubicar tus zonas en el mapa satelital.</p>
+                <button class="btn-action" style="margin-top: 15px;" onclick="irAPagina('index.html')">Ir a Iniciar Sesión</button>
+            </div>
+
+            <!-- CONTENIDO PRINCIPAL DEL MAPA -->
+            <div id="content-mapa" style="display: none;">
+                <div class="layout-mapa">
+
+                    <!-- PANEL LATERAL IZQUIERDO -->
+                    <div class="card">
+                        <h3 style="color: #0b5e22; margin-top: 0;">Vista Satelital de Zonas</h3>
+                        <p id="texto-estado-mapa" class="ayuda-mapa">
+                            Haz clic en <b>"Ubicar Zona en Mapa"</b> y luego marca dos esquinas opuestas en el campo para dibujar la parcela.
+                        </p>
+
+                        <div class="herramientas-mapa">
+                            <button id="btn-dibujar-zona" class="btn-mapa-dibujar" onclick="activarModoDibujo()">
+                                Ubicar Zona en Mapa
+                            </button>
+                            <button id="btn-borrar-zona" class="btn-mapa-borrar" onclick="activarModoBorrado()">
+                                Borrar Dibujo de Zona
+                            </button>
+                            <button class="btn-small-outline" onclick="alternarTodosLosGlobos()">
+                                Mostrar / Ocultar Etiquetas
+                            </button>
+                        </div>
+
+                        <h4 style="color: #0b5e22; margin: 15px 0 8px 0;">Zonas Ubicadas en el Campo</h4>
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Zona</th>
+                                        <th>Humedad</th>
+                                        <th>Estado</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tabla-zonas-mapa">
+                                    <tr><td colspan="3">Cargando zonas...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- VISOR SATELITAL LEAFLET -->
+                    <div class="card" style="padding: 12px;">
+                        <div id="map"></div>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- MODAL PARA VINCULAR EL RECTÁNGULO CON UNA ZONA (A1..C3) -->
+    <div id="modal-vincular" class="modal-fondo">
+        <div class="modal-caja">
+            <h3 style="color: #0b5e22; margin-top: 0;">Asignar Parcela</h3>
+            <label>Selecciona la Zona del Tablero:</label>
+            <select id="select-codigo-zona">
+                <option value="A1">Zona A1</option>
+                <option value="A2">Zona A2</option>
+                <option value="A3">Zona A3</option>
+                <option value="B1">Zona B1</option>
+                <option value="B2">Zona B2</option>
+                <option value="B3">Zona B3</option>
+                <option value="C1">Zona C1</option>
+                <option value="C2">Zona C2</option>
+                <option value="C3">Zona C3</option>
+            </select>
+
+            <label>Nombre del Cultivo (Opcional):</label>
+            <input type="text" id="input-cultivo-zona" placeholder="Ej: Maíz, Soja, Tomate...">
+
+            <div class="modal-botones">
+                <button class="btn-action" style="flex: 2;" onclick="guardarCoordenadasZona()">Guardar</button>
+                <button class="btn-small-outline" style="flex: 1;" onclick="cancelarDibujo()">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; AGROGRID - Sistema de Monitoreo Agrícola</p>
+    </footer>
+
+    <!-- Scripts de Leaflet -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://unpkg.com/leaflet-control-geocoder/dist/Control.Geocoder.js"></script>
+
+    <!-- Lógica JS exclusiva de esta página -->
+    <script src="mapa.js"></script>
+</body>
+</html>
