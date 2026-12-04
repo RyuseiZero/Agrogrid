@@ -507,4 +507,42 @@
             const actualizacion = await supabaseClient
                 .from("zonas")
                 .update({
-            
+                    lat1: primerPunto.lat,
+                    lng1: primerPunto.lng,
+                    lat2: segundoPunto.lat,
+                    lng2: segundoPunto.lng,
+                    cultivo: cultivoTexto
+                })
+                .eq("id", idZonaTarget);
+
+            if (actualizacion.error != null) {
+                alert("Error al guardar ubicación: " + actualizacion.error.message);
+                return;
+            }
+
+            cancelarDibujo();
+            await cargarZonasEnMapa();
+        }
+
+        async function borrarCoordenadasZona(idZona) {
+            const actualizacion = await supabaseClient
+                .from("zonas")
+                .update({
+                    lat1: null,
+                    lng1: null,
+                    lat2: null,
+                    lng2: null
+                })
+                .eq("id", idZona);
+
+            if (actualizacion.error != null) {
+                alert("Error al quitar ubicación: " + actualizacion.error.message);
+                return;
+            }
+
+            resetearModos();
+            await cargarZonasEnMapa();
+        }
+    </script>
+</body>
+</html>
