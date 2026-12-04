@@ -1,9 +1,7 @@
-// =========================================================
-// CONFIGURACIÓN DE SUPABASE
-// (Pega aquí las mismas credenciales que usaste en inicio.js)
-// =========================================================
-const SUPABASE_URL = "https://TU_PROYECTO.supabase.co";
-const SUPABASE_KEY = "TU_CLAVE_ANON_PUBLICA";
+
+const SUPABASE_URL = "https://weinafafjabyzsjwrmly.supabase.co/";
+const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndlaW5hZmFmamFieXpzandybWx5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYxNDA5MzIsImV4cCI6MjExMTcxNjkzMn0.27oimNYkVWpr8JI7KKeyyIQ0u7hOVxK2_kerhww5Mas";
+
 
 const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
