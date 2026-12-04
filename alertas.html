@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgroGrid - Alertas y Estadísticas</title>
+    
+    <!-- Tipografías -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Hoja de Estilos Propia -->
+    <link rel="stylesheet" href="styles.css">
+
+    <!-- Librería de Supabase por CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+</head>
+<body>
+
+    <!-- lo de arriba -->
+    <header>
+        <div class="logo-container">
+            <img src="Agrogrid.png" alt="AgroGrid Logo" class="header-logo">
+            <div class="logo-text">AGRO<span>GRID</span></div>
+        </div>
+        <nav>
+            <button onclick="irAPagina('index.html')">Inicio</button>
+            <button onclick="irAPagina('tablero.html')">Tablero</button>
+            <button onclick="irAPagina('historial.html')">Historial</button>
+            <button onclick="irAPagina('alertas.html')" class="active">Alertas</button>
+        </nav>
+    </header>
+
+    <div class="container">
+        <div class="seccion-contenido seccion-activa ancho-completo">
+
+            <!-- por si no inicio por algo alguito -->
+            <div id="lock-alertas" class="card lock-screen" style="display: none;">
+                <h2>Acceso Restringido</h2>
+                <p>Inicia sesión en la pestaña "Inicio" para revisar el estado de alerta de tus zonas.</p>
+                <button class="btn-action" style="margin-top: 15px;" onclick="irAPagina('index.html')">Ir a Iniciar Sesión</button>
+            </div>
+
+            <!-- alerts mas que nada -->
+            <div id="content-alertas" style="display: none;">
+                <div class="card">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <h3 style="color: #0b5e22; margin: 0;">Alertas y Estadísticas</h3>
+                        <button class="btn-small-outline" onclick="cargarDatosAlertas()">Actualizar Estado</button>
+                    </div>
+
+                    <!-- las tarjetas de riego -->
+                    <div class="resumen-cuadricula">
+                        <div class="tarjeta-dato dato-amarillo">
+                            <h4>Zonas sin Riego</h4>
+                            <p id="stat-zonas-criticas">0 Zonas</p>
+                        </div>
+
+                        <div class="tarjeta-dato dato-verde">
+                            <h4>Lluvia Acumulada</h4>
+                            <p id="stat-lluvia-total">0.00 mm</p>
+                        </div>
+
+                        <div class="tarjeta-dato dato-azul">
+                            <h4>Mayor Inactividad</h4>
+                            <p id="stat-max-dias">0 días</p>
+                        </div>
+
+                        <div class="tarjeta-dato dato-rojo">
+                            <h4>Prioridad Máxima</h4>
+                            <p id="stat-zona-prioridad">Ninguna</p>
+                        </div>
+                    </div>
+
+                    <!-- zonas que necesitan regarse -->
+                    <h4 style="color: #0b5e22; margin-bottom: 10px;">Detalle de Zonas en Riesgo (Ordenadas por Prioridad)</h4>
+                    <div id="lista-alertas-detalle">
+                        <p>Analizando estado de los cultivos...</p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; AGROGRID - Sistema de Monitoreo Agrícola</p>
+    </footer>
+
+    <!-- link al gran y todopoderoso js -->
+    <script src="alertas.js"></script>
+</body>
+</html>

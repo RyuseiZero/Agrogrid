@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgroGrid - Historial de Riego y Lluvias</title>
+    
+    <!-- Tipografías -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Hoja de Estilos Propia -->
+    <link rel="stylesheet" href="styles.css">
+
+    <!-- Librería de Supabase por CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+
+    <!-- ENCABEZADO Y NAVEGACIÓN -->
+    <header>
+        <div class="logo-container">
+            <img src="Agrogrid.png" alt="AgroGrid Logo" class="header-logo">
+            <div class="logo-text">AGRO<span>GRID</span></div>
+        </div>
+        <nav>
+            <button onclick="irAPagina('index.html')">Inicio</button>
+            <button onclick="irAPagina('tablero.html')">Tablero</button>
+            <button onclick="irAPagina('historial.html')" class="active">Historial</button>
+            <button onclick="irAPagina('alertas.html')">Alertas</button>
+        </nav>
+    </header>
+
+    <div class="container">
+        <div class="seccion-contenido seccion-activa ancho-completo">
+
+            <!-- por si no inicio -->
+            <div id="lock-historial" class="card lock-screen" style="display: none;">
+                <h2>Acceso Restringido</h2>
+                <p>Inicia sesión en la pestaña "Inicio" para ver el historial de riegos y lluvias.</p>
+                <button class="btn-action" style="margin-top: 15px;" onclick="irAPagina('index.html')">Ir a Iniciar Sesión</button>
+            </div>
+
+            <!-- historial -->
+            <div id="content-historial" style="display: none;">
+                
+                <!-- riego manual -->
+                <div class="card" style="margin-bottom: 20px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                        <h3 style="color: #0b5e22; margin: 0;">Historial de Riego Manual</h3>
+                        <button class="btn-small-outline" onclick="cargarTodosLosHistoriales()">Actualizar</button>
+                    </div>
+
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Fecha</th>
+                                    <th>Zona</th>
+                                    <th>Detalle del Riego</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabla-historial-riego">
+                                <tr><td colspan="3">Cargando registros de riego...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- historial del pluviometro del esp32 -->
+                <div class="card">
+                    <h3 style="color: #0b5e22; margin-bottom: 15px;">Historial de Lluvias (Pluviómetro ESP32)</h3>
+
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Fecha y Hora</th>
+                                    <th>Lluvia Caída (mm)</th>
+                                    <th>Impacto en Humedad</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabla-historial-lluvias">
+                                <tr><td colspan="3">Cargando registros de lluvias...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; AGROGRID - Sistema de Monitoreo Agrícola</p>
+    </footer>
+
+    <!-- link al gran y todopoderoso js -->
+    <script src="historial.js"></script>
+</body>
+</html>

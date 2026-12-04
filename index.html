@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgroGrid - Inicio</title>
+    
+    <!-- Tipografías -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Hoja de Estilos Propia -->
+    <link rel="stylesheet" href="styles.css">
+
+    <!-- Librería de Supabase por CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+
+    <!-- parte superior de la pag -->
+    <header>
+        <div class="logo-container">
+            <img src="Agrogrid.png" alt="AgroGrid Logo" class="header-logo">
+            <div class="logo-text">AGRO<span>GRID</span></div>
+        </div>
+        <nav>
+            <button onclick="irAPagina('index.html')" class="active">Inicio</button>
+            <button onclick="irAPagina('tablero.html')">Tablero</button>
+            <button onclick="irAPagina('historial.html')">Historial</button>
+            <button onclick="irAPagina('alertas.html')">Alertas</button>
+        </nav>
+    </header>
+
+    <div class="container">
+        <div class="seccion-contenido seccion-activa ancho-completo">
+            <div class="card bienvenida-card">
+                
+                <!-- form de login o registro -->
+                <div id="auth-box" class="auth-box">
+                    <img src="Agrogridgrande.png" alt="AgroGrid Logo Grande" class="inicio-logo">
+                    
+                    <div class="auth-tabs">
+                        <button id="tab-login" class="auth-tab-btn active" onclick="cambiarModoAuth('login')">Ingresar</button>
+                        <button id="tab-register" class="auth-tab-btn" onclick="cambiarModoAuth('register')">Registrarse</button>
+                    </div>
+
+                    <form onsubmit="procesarAutenticacion(event)">
+                        <div id="campo-nombre" class="form-group" style="display: none;">
+                            <label for="auth-nombre">Nombre Completo</label>
+                            <input type="text" id="auth-nombre" placeholder="Ej. Juan Pérez">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="auth-email">Correo Electrónico</label>
+                            <input type="email" id="auth-email" placeholder="correo@gmail.com" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="auth-password">Contraseña</label>
+                            <input type="password" id="auth-password" placeholder="••••••••" required>
+                        </div>
+
+                        <button type="submit" id="btn-auth-submit" class="btn-primary-auth">Ingresar al Sistema</button>
+                    </form>
+                </div>
+
+                <!-- se ve la bienvenida si la sesion esta activa -->
+                <div id="logged-box" class="logged-box" style="display: none;">
+                    <img src="Agrogridgrande.png" alt="AgroGrid Logo Grande" class="inicio-logo">
+                    <div class="user-greeting">
+                        <h3>¡Sesión Activa!</h3>
+                        <p>Bienvenido de nuevo, <b id="nombre-usuario-logged">Usuario</b>.</p>
+                        <p style="font-size: 0.85rem; color: #555; margin-top: 5px;">
+                            Tu ID de usuario (para el ESP32): <code id="uid-usuario-logged">...</code>
+                        </p>
+                    </div>
+                    
+                    <div class="logged-actions">
+                        <button class="btn-action" onclick="irAPagina('tablero.html')">Ir al Tablero de Zonas</button>
+                        <button class="btn-logout" onclick="cerrarSesion()">Cerrar Sesión</button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; AGROGRID - Sistema de Monitoreo Agrícola</p>
+    </footer>
+
+      <!-- link al gran y todopoderoso js -->
+    <script src="inicio.js"></script>
+</body>
+</html>

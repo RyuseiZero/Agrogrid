@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgroGrid - Tablero de Zonas</title>
+    
+    <!-- Tipografías -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Hoja de Estilos Propia -->
+    <link rel="stylesheet" href="styles.css">
+
+    <!-- Librerías por CDN: Supabase y Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    
+</head>
+<body>
+
+    <!-- parte superior de la pagina -->
+    <header>
+        <div class="logo-container">
+            <img src="Agrogrid.png" alt="AgroGrid Logo" class="header-logo">
+            <div class="logo-text">AGRO<span>GRID</span></div>
+        </div>
+        <nav>
+            <button onclick="irAPagina('index.html')">Inicio</button>
+            <button onclick="irAPagina('tablero.html')" class="active">Tablero</button>
+            <button onclick="irAPagina('historial.html')">Historial</button>
+            <button onclick="irAPagina('alertas.html')">Alertas</button>
+        </nav>
+    </header>
+
+    <div class="container">
+        <div class="seccion-contenido seccion-activa ancho-completo">
+
+            <!-- por si no se inicio sesion -->
+            <div id="lock-tablero" class="card lock-screen" style="display: none;">
+                <h2>Acceso Restringido</h2>
+                <p>Inicia sesión en la pestaña "Inicio" para ver y gestionar tu tablero de riego.</p>
+                <button class="btn-action" style="margin-top: 15px;" onclick="irAPagina('index.html')">Ir a Iniciar Sesión</button>
+            </div>
+
+            <!-- contenido principal del tablero -->
+            <div id="content-tablero" style="display: none;">
+                
+                <!-- Bbarra de pluviometro -->
+                <div class="esp32-panel">
+                    <div class="esp32-info">
+                        <span id="badge-esp32" class="esp32-badge esp32-offline">Pluviómetro ESP32: Listo</span>
+                        <span class="esp32-lluvia-dato">Lluvia Total Registrada: <span id="valor-lluvia-mm">0.00</span> mm</span>
+                    </div>
+                    <div class="esp32-controls">
+                        <button class="btn-small-outline" onclick="simularPasoUnDia()">Simular +1 Día sin Lluvia</button>
+                        <button class="btn-simular-lluvia" onclick="registrarLluvia(2.5)">Simular Lluvia (+2.5 mm)</button>
+                    </div>
+                </div>
+
+                <div class="tablero-grid-wrapper">
+                    
+                    <!-- a la izquierda matriz de 3x3 -->
+                    <div class="card">
+                        <h3 style="color: #0b5e22; margin-bottom: 5px;">Tablero de Zonas</h3>
+                        <p style="font-size: 0.9rem; color: #555;">Haz clic en una zona para ver su detalle o marcarla como regada.</p>
+
+                        <!-- Aquí JavaScript dibujará las 9 celdas (A1 a C3) -->
+                        <div id="contenedor-matriz" class="matriz-3x3"></div>
+
+                        <button id="btn-marcar-regada" class="btn-regar" onclick="marcarZonaRegada()" disabled>
+                            Selecciona una zona para regar
+                        </button>
+                    </div>
+
+                    <!-- a la derecha detalle de zona y grafiquito-->
+                    <div class="side-panels">
+                        
+                        <div class="card">
+                            <h3 id="titulo-detalle-zona" style="color: #0b5e22; margin-bottom: 10px;">Detalle de la Zona</h3>
+                            <p id="texto-detalle-zona" style="color: #444; line-height: 1.6;">
+                                Selecciona un sector del mapa (A1 a C3) para ver su porcentaje de humedad y días sin riego.
+                            </p>
+                        </div>
+
+                        <div class="card">
+                            <h3 style="margin-bottom: 10px; color: #0b5e22; font-size: 1.05rem;">Humedad Actual por Zona (%)</h3>
+                            <div style="position: relative; height: 220px; width: 100%;">
+                                <canvas id="graficoHumedad"></canvas>
+                            </div>
+                        </div>
+
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; AGROGRID - Sistema de Monitoreo Agrícola</p>
+    </footer>
+
+      <!-- link al gran y todopoderoso js -->
+    <script src="tablero.js"></script>
+</body>
+</html>
