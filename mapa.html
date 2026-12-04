@@ -4,20 +4,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>AgroGrid - Mapa Satelital de Parcelas</title>
-    
-    <!-- Tipografías -->
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-    <!-- Hoja de Estilos Propia de AgroGrid -->
     <link rel="stylesheet" href="styles.css">
-
-    <!-- Librería Leaflet para Mapa Satelital y Buscador -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <link rel="stylesheet" href="https://unpkg.com/leaflet-control-geocoder/dist/Control.Geocoder.css" />
-
-    <!-- Librería de Supabase por CDN -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
     <style>
@@ -27,13 +21,9 @@
             gap: 20px;
             align-items: start;
         }
-
         @media (max-width: 850px) {
-            .layout-mapa {
-                grid-template-columns: 1fr;
-            }
+            .layout-mapa { grid-template-columns: 1fr; }
         }
-
         #map {
             width: 100%;
             height: 540px;
@@ -41,14 +31,12 @@
             border: 2px solid #dcdcdc;
             z-index: 1;
         }
-
         .herramientas-mapa {
             display: flex;
             flex-direction: column;
             gap: 10px;
             margin: 15px 0;
         }
-
         .btn-mapa-dibujar {
             background-color: #2e7d32;
             color: white;
@@ -58,11 +46,7 @@
             font-weight: 700;
             cursor: pointer;
         }
-
-        .btn-mapa-dibujar.activo {
-            background-color: #f57c00;
-        }
-
+        .btn-mapa-dibujar.activo { background-color: #f57c00; }
         .btn-mapa-borrar {
             background-color: #c62828;
             color: white;
@@ -72,11 +56,7 @@
             font-weight: 700;
             cursor: pointer;
         }
-
-        .btn-mapa-borrar.activo {
-            background-color: #8e0000;
-        }
-
+        .btn-mapa-borrar.activo { background-color: #8e0000; }
         .ayuda-mapa {
             background-color: #f1f8e9;
             border-left: 4px solid #469635;
@@ -85,8 +65,6 @@
             border-radius: 6px;
             color: #2e4a28;
         }
-
-        /* Modal simple para vincular el rectángulo con una zona A1-C3 */
         .modal-fondo {
             display: none;
             position: fixed;
@@ -96,7 +74,6 @@
             align-items: center;
             justify-content: center;
         }
-
         .modal-caja {
             background: white;
             padding: 22px;
@@ -105,7 +82,6 @@
             max-width: 340px;
             box-shadow: 0 8px 25px rgba(0,0,0,0.25);
         }
-
         .modal-caja select, .modal-caja input {
             width: 100%;
             padding: 10px;
@@ -114,16 +90,11 @@
             border-radius: 6px;
             box-sizing: border-box;
         }
-
-        .modal-botones {
-            display: flex;
-            gap: 10px;
-        }
+        .modal-botones { display: flex; gap: 10px; }
     </style>
 </head>
 <body>
 
-    <!-- ENCABEZADO Y NAVEGACIÓN -->
     <header>
         <div class="logo-container">
             <img src="Agrogrid.png" alt="AgroGrid Logo" class="header-logo">
@@ -141,18 +112,14 @@
     <div class="container">
         <div class="seccion-contenido seccion-activa ancho-completo">
 
-            <!-- CARTEL SI NO INICIÓ SESIÓN -->
             <div id="lock-mapa" class="card lock-screen" style="display: none;">
                 <h2>Acceso Restringido</h2>
                 <p>Inicia sesión en la pestaña "Inicio" para visualizar y ubicar tus zonas en el mapa satelital.</p>
                 <button class="btn-action" style="margin-top: 15px;" onclick="irAPagina('index.html')">Ir a Iniciar Sesión</button>
             </div>
 
-            <!-- CONTENIDO PRINCIPAL DEL MAPA -->
             <div id="content-mapa" style="display: none;">
                 <div class="layout-mapa">
-
-                    <!-- PANEL LATERAL IZQUIERDO -->
                     <div class="card">
                         <h3 style="color: #0b5e22; margin-top: 0;">Vista Satelital de Zonas</h3>
                         <p id="texto-estado-mapa" class="ayuda-mapa">
@@ -188,18 +155,15 @@
                         </div>
                     </div>
 
-                    <!-- VISOR SATELITAL LEAFLET -->
                     <div class="card" style="padding: 12px;">
                         <div id="map"></div>
                     </div>
-
                 </div>
             </div>
 
         </div>
     </div>
 
-    <!-- MODAL PARA VINCULAR EL RECTÁNGULO CON UNA ZONA (A1..C3) -->
     <div id="modal-vincular" class="modal-fondo">
         <div class="modal-caja">
             <h3 style="color: #0b5e22; margin-top: 0;">Asignar Parcela</h3>
@@ -230,11 +194,317 @@
         <p>&copy; AGROGRID - Sistema de Monitoreo Agrícola</p>
     </footer>
 
-    <!-- Scripts de Leaflet -->
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <script src="https://unpkg.com/leaflet-control-geocoder/dist/Control.Geocoder.js"></script>
 
-    <!-- Lógica JS exclusiva de esta página -->
-    <script src="mapa.js"></script>
-</body>
-</html>
+    <script>
+        const SUPABASE_URL = "https://weinafafjabyzsjwrmly.supabase.co";
+        const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndlaW5hZmFmamFieXpzandybWx5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYxNDA5MzIsImV4cCI6MjExMTcxNjkzMn0.27oimNYkVWpr8JI7KKeyyIQ0u7hOVxK2_kerhww5Mas";
+
+        const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+        let usuarioActual = null;
+        let mapaLeaflet = null;
+        let listaZonas = [];
+        let rectangulosEnMapa = [];
+
+        let modoActual = "NEUTRO";
+        let primerPunto = null;
+        let segundoPunto = null;
+        let rectanguloGuia = null;
+        let globosVisibles = false;
+
+        const HUMEDAD_MINIMA_OPTIMA = 45;
+        const MAX_DIAS_SIN_RIEGO = 3;
+        const PERDIDA_HUMEDAD_POR_DIA = 10;
+
+        window.onload = async function() {
+            const respuesta = await supabaseClient.auth.getSession();
+            const sesion = respuesta.data.session;
+
+            if (sesion == null) {
+                document.getElementById("lock-mapa").style.display = "block";
+                document.getElementById("content-mapa").style.display = "none";
+                return;
+            }
+
+            usuarioActual = sesion.user;
+            document.getElementById("lock-mapa").style.display = "none";
+            document.getElementById("content-mapa").style.display = "block";
+
+            inicializarMapaSatelital();
+            await cargarZonasEnMapa();
+        };
+
+        function irAPagina(nombreArchivo) {
+            window.location.href = nombreArchivo;
+        }
+
+        function inicializarMapaSatelital() {
+            mapaLeaflet = L.map("map").setView([-34.7000, -58.6833], 16);
+
+            L.tileLayer("https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}", {
+                attribution: "&copy; Google Maps"
+            }).addTo(mapaLeaflet);
+
+            L.Control.geocoder({
+                defaultMarkGeocode: true,
+                placeholder: "Buscar campo o localidad..."
+            }).addTo(mapaLeaflet);
+
+            mapaLeaflet.on("click", function(evento) {
+                if (modoActual != "DIBUJANDO") {
+                    return;
+                }
+
+                if (primerPunto == null) {
+                    primerPunto = evento.latlng;
+                    document.getElementById("texto-estado-mapa").innerHTML =
+                        "Primer punto marcado. Ahora haz clic en la <b>esquina opuesta</b> para cerrar la parcela.";
+                    mapaLeaflet.on("mousemove", previsualizarRectangulo);
+                } else {
+                    segundoPunto = evento.latlng;
+                    mapaLeaflet.off("mousemove", previsualizarRectangulo);
+                    abrirModalAsignacion();
+                }
+            });
+        }
+
+        function previsualizarRectangulo(evento) {
+            if (primerPunto == null) {
+                return;
+            }
+
+            let limites = [primerPunto, evento.latlng];
+
+            if (rectanguloGuia == null) {
+                rectanguloGuia = L.rectangle(limites, {
+                    color: "#3498db",
+                    fillColor: "#3498db",
+                    fillOpacity: 0.25,
+                    weight: 2
+                }).addTo(mapaLeaflet);
+            } else {
+                rectanguloGuia.setBounds(limites);
+            }
+        }
+
+        function calcularDiasTranscurridos(fechaUltimoRiegoISO) {
+            if (fechaUltimoRiegoISO == null) {
+                return 0;
+            }
+            let ahora = new Date().getTime();
+            let riego = new Date(fechaUltimoRiegoISO).getTime();
+            let dias = Math.floor((ahora - riego) / (1000 * 60 * 60 * 24));
+            if (dias < 0) {
+                dias = 0;
+            }
+            return dias;
+        }
+
+        async function cargarZonasEnMapa() {
+            const consulta = await supabaseClient
+                .from("zonas")
+                .select("*")
+                .eq("user_id", usuarioActual.id)
+                .order("codigo", { ascending: true });
+
+            if (consulta.error != null) {
+                alert("Error al cargar zonas: " + consulta.error.message);
+                return;
+            }
+
+            listaZonas = consulta.data;
+
+            if (listaZonas.length == 0) {
+                document.getElementById("tabla-zonas-mapa").innerHTML =
+                    "<tr><td colspan='3'>Primero entra a <b>Tablero</b> para inicializar las zonas A1-C3.</td></tr>";
+                return;
+            }
+
+            for (let i = 0; i < listaZonas.length; i++) {
+                let z = listaZonas[i];
+                let diasReales = calcularDiasTranscurridos(z.ultimo_riego);
+                let humedadActual = z.humedad - (diasReales * PERDIDA_HUMEDAD_POR_DIA);
+                if (humedadActual < 0) {
+                    humedadActual = 0;
+                }
+                z.dias_reales = diasReales;
+                z.humedad_actual = humedadActual;
+            }
+
+            dibujarTodasLasParcelasEnMapa();
+        }
+
+        function dibujarTodasLasParcelasEnMapa() {
+            for (let i = 0; i < rectangulosEnMapa.length; i++) {
+                mapaLeaflet.removeLayer(rectangulosEnMapa[i].capa);
+            }
+            rectangulosEnMapa = [];
+
+            const cuerpoTabla = document.getElementById("tabla-zonas-mapa");
+            cuerpoTabla.innerHTML = "";
+
+            let hayZonasUbicadas = false;
+            let grupoLimites = [];
+
+            for (let i = 0; i < listaZonas.length; i++) {
+                let z = listaZonas[i];
+
+                if (z.lat1 != null && z.lng1 != null && z.lat2 != null && z.lng2 != null) {
+                    hayZonasUbicadas = true;
+
+                    let esCritica = (z.humedad_actual < HUMEDAD_MINIMA_OPTIMA || z.dias_reales > MAX_DIAS_SIN_RIEGO);
+                    let colorParcela = "#2ecc71";
+                    let estadoTexto = "Óptima";
+
+                    if (esCritica) {
+                        colorParcela = "#e53935";
+                        estadoTexto = "CRÍTICA";
+                    }
+
+                    let nombreCultivo = "";
+                    if (z.cultivo != null && z.cultivo != "") {
+                        nombreCultivo = " (" + z.cultivo + ")";
+                    }
+
+                    let limites = [[z.lat1, z.lng1], [z.lat2, z.lng2]];
+                    grupoLimites.push([z.lat1, z.lng1]);
+                    grupoLimites.push([z.lat2, z.lng2]);
+
+                    let rectangulo = L.rectangle(limites, {
+                        color: colorParcela,
+                        fillColor: colorParcela,
+                        fillOpacity: 0.45,
+                        weight: 3
+                    }).addTo(mapaLeaflet);
+
+                    let textoGlobo =
+                        "<b>Zona " + z.codigo + nombreCultivo + "</b><br>" +
+                        "Humedad: <b>" + z.humedad_actual + "%</b><br>" +
+                        "Sin riego: " + z.dias_reales + " días (" + estadoTexto + ")";
+
+                    rectangulo.bindPopup(textoGlobo, { autoClose: false, closeOnClick: false });
+
+                    rectangulo.on("click", async function(evento) {
+                        if (modoActual == "BORRANDO") {
+                            L.DomEvent.stopPropagation(evento);
+                            let confirmar = confirm("¿Quitar la ubicación satelital de la Zona " + z.codigo + "?");
+                            if (confirmar) {
+                                await borrarCoordenadasZona(z.id);
+                            }
+                        }
+                    });
+
+                    rectangulosEnMapa.push({
+                        codigo: z.codigo,
+                        capa: rectangulo
+                    });
+
+                    let fila = document.createElement("tr");
+                    fila.style.cursor = "pointer";
+                    fila.innerHTML =
+                        "<td><b>" + z.codigo + "</b>" + nombreCultivo + "</td>" +
+                        "<td>" + z.humedad_actual + "%</td>" +
+                        "<td style='color:" + colorParcela + "; font-weight:bold;'>" + estadoTexto + "</td>";
+
+                    fila.onclick = function() {
+                        mapaLeaflet.fitBounds(rectangulo.getBounds());
+                        rectangulo.openPopup();
+                    };
+
+                    cuerpoTabla.appendChild(fila);
+                }
+            }
+
+            if (hayZonasUbicadas == false) {
+                cuerpoTabla.innerHTML =
+                    "<tr><td colspan='3'>Aún no ubicaste ninguna parcela en el mapa. Usa el botón verde de arriba.</td></tr>";
+            } else if (grupoLimites.length > 0) {
+                mapaLeaflet.fitBounds(grupoLimites, { padding: [40, 40] });
+            }
+        }
+
+        function activarModoDibujo() {
+            if (modoActual == "DIBUJANDO") {
+                resetearModos();
+                return;
+            }
+            resetearModos();
+            modoActual = "DIBUJANDO";
+            document.getElementById("btn-dibujar-zona").classList.add("activo");
+            document.getElementById("texto-estado-mapa").innerHTML =
+                "<b>Modo Dibujo Activo:</b> Haz clic en una esquina de la parcela en el mapa.";
+        }
+
+        function activarModoBorrado() {
+            if (modoActual == "BORRANDO") {
+                resetearModos();
+                return;
+            }
+            resetearModos();
+            modoActual = "BORRANDO";
+            document.getElementById("btn-borrar-zona").classList.add("activo");
+            document.getElementById("texto-estado-mapa").innerHTML =
+                "<b>Modo Borrado Activo:</b> Haz clic sobre cualquier rectángulo del mapa para quitarlo.";
+        }
+
+        function resetearModos() {
+            modoActual = "NEUTRO";
+            primerPunto = null;
+            segundoPunto = null;
+            mapaLeaflet.off("mousemove", previsualizarRectangulo);
+
+            if (rectanguloGuia != null) {
+                mapaLeaflet.removeLayer(rectanguloGuia);
+                rectanguloGuia = null;
+            }
+
+            document.getElementById("btn-dibujar-zona").classList.remove("activo");
+            document.getElementById("btn-borrar-zona").classList.remove("activo");
+            document.getElementById("texto-estado-mapa").innerHTML =
+                "Haz clic en <b>\"Ubicar Zona en Mapa\"</b> y marca dos esquinas opuestas para dibujar la parcela.";
+        }
+
+        function alternarTodosLosGlobos() {
+            globosVisibles = !globosVisibles;
+            for (let i = 0; i < rectangulosEnMapa.length; i++) {
+                if (globosVisibles) {
+                    rectangulosEnMapa[i].capa.openPopup();
+                } else {
+                    rectangulosEnMapa[i].capa.closePopup();
+                }
+            }
+        }
+
+        function abrirModalAsignacion() {
+            document.getElementById("modal-vincular").style.display = "flex";
+        }
+
+        function cancelarDibujo() {
+            document.getElementById("modal-vincular").style.display = "none";
+            document.getElementById("input-cultivo-zona").value = "";
+            resetearModos();
+        }
+
+        async function guardarCoordenadasZona() {
+            let codigoElegido = document.getElementById("select-codigo-zona").value;
+            let cultivoTexto = document.getElementById("input-cultivo-zona").value.trim();
+
+            let idZonaTarget = null;
+            for (let i = 0; i < listaZonas.length; i++) {
+                if (listaZonas[i].codigo == codigoElegido) {
+                    idZonaTarget = listaZonas[i].id;
+                }
+            }
+
+            if (idZonaTarget == null) {
+                alert("Primero debes inicializar las zonas entrando una vez a la pestaña Tablero.");
+                cancelarDibujo();
+                return;
+            }
+
+            const actualizacion = await supabaseClient
+                .from("zonas")
+                .update({
+            
